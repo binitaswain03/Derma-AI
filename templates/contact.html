@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | DermaAI Support</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header Section -->
+    <header class="fixed-top py-3">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="{{ url_for('home') }}" class="logo">
+                DermaAI
+                <span><img src="{{ url_for('static', filename='Images/pngimg.com - virus_PNG20.png') }}" alt=""
+                        style="width: 35px; height: auto;"></span>
+            </a>
+
+            <div id="menu-bar" class="fas fa-bars d-md-none"></div>
+
+            <nav class="nav">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('disease') }}">Disease Guide</a>
+                <a href="{{ url_for('prediction') }}">Check My Skin</a>
+                <a href="#" class="report-btn disabled-link" id="nav-download-report">Download Report</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contact Section -->
+    <section class="contact-container" style="padding-top: 150px; min-height: 90vh;">
+        <div class="container">
+            <div class="text-center mb-5 reveal">
+                <h1 class="display-5 fw-bold">Get In <span class="text-primary">Touch</span></h1>
+                <p class="text-muted">Have questions or feedback? We'd love to hear from you.</p>
+            </div>
+
+            <div class="row g-5">
+                <div class="col-lg-6 reveal">
+                    <div class="contact-form-card p-4 p-md-5 bg-white rounded-4 shadow-md h-100">
+                        <h4 class="fw-bold mb-4">Send us a Message</h4>
+                        <form action="#">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Full Name</label>
+                                <input type="text" class="form-control rounded-3 py-2" placeholder="John Doe">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Email Address</label>
+                                <input type="email" class="form-control rounded-3 py-2" placeholder="john@example.com">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Message</label>
+                                <textarea class="form-control rounded-3" rows="5"
+                                    placeholder="How can we help you?"></textarea>
+                            </div>
+                            <button type="submit" class="link-btn w-100 border-0 mt-3">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 reveal" style="animation-delay: 0.3s;">
+                    <div class="map-container rounded-4 overflow-hidden shadow-md h-100 border">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3448.147960239799!2d71.45713197528146!3d30.204324210978523!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x393b33ef46207033%3A0x567ae769830b9f9c!2sThe%20Women%20University%2C%20Multan!5e0!3m2!1sen!2s!4v1749517416319!5m2!1sen!2s"
+                            width="100%" height="100%" style="border:0; min-height: 400px;" allowfullscreen=""
+                            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <h3 class="fw-bold">DermaAI</h3>
+            <p class="text-muted mb-4 px-lg-5">Connecting technology and healthcare for a better tomorrow.</p>
+            <div class="credit">
+                &copy; 2026 DermaAI | Always here to help
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+
+</html>

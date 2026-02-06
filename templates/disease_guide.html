@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Guide | DermaAI</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="fixed-top py-3">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="{{ url_for('home') }}" class="logo">
+                DermaAI
+                <span><img src="{{ url_for('static', filename='Images/pngimg.com - virus_PNG20.png') }}" alt=""
+                        style="width: 35px; height: auto;"></span>
+            </a>
+
+            <div id="menu-bar" class="fas fa-bars d-md-none"></div>
+
+            <nav class="nav">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('disease') }}" class="active">Disease Guide</a>
+                <a href="{{ url_for('prediction') }}">Check My Skin</a>
+                <a href="#" class="report-btn disabled-link" id="nav-download-report">Download Report</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="disease-guide-container container mb-5">
+        <div class="text-center mb-5 reveal">
+            <h1 class="display-5 fw-bold">Medical <span class="text-primary">Disease Guide</span></h1>
+            <p class="text-muted">Comprehensive information about common skin conditions.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="disease-sidebar reveal" style="animation-delay: 0.2s;">
+                    <h4 class="mb-4 fw-bold"><i class="fas fa-book-medical me-2 text-primary"></i>Diseases</h4>
+                    <div class="list-group list-group-flush">
+                        {% for key, dis in diseases.items() %}
+                        <a href="{{ url_for('disease_guide_single', disease_id=key) }}"
+                            class="disease-list-item list-group-item list-group-item-action {% if selected and selected.name == dis.name %}active{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>{{ dis.name }}</span>
+                                <i class="fas fa-chevron-right ms-2 small"></i>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="col-lg-8">
+                {% if selected %}
+                <div class="disease-card reveal" style="animation-delay: 0.4s;">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="fas fa-microscope text-primary fs-3"></i>
+                        </div>
+                        <h2 class="mb-0">{{ selected.name }}</h2>
+                    </div>
+
+                    {% if report %}
+                    <!-- Personalized Report Section -->
+                    <div class="guide-section border-primary border-4 mb-5"
+                        style="background: rgba(13, 110, 253, 0.03);">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <h4 class="fw-bold text-primary mb-1"><i class="fas fa-file-medical me-2"></i>Analysis
+                                    Report</h4>
+                                <p class="small text-muted mb-0">Patient: <strong>{{ report.name }}</strong> | {{
+                                    report.age }} yr | {{ report.gender }}</p>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-success mb-2">Confidence: {{ report.score }}%</span>
+                                <br>
+                                <a href="{{ url_for('download_report', name=report.name, age=report.age, gender=report.gender, disease_id=report.disease_id, img=report.img, score=report.score) }}"
+                                    class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+                                    <i class="fas fa-download me-1"></i>Download PDF
+                                </a>
+                            </div>
+                        </div>
+                        <div class="text-center mb-0">
+                            <img src="{{ url_for('static', filename='uploads/' + report.img) }}" alt="Analysis Image"
+                                class="img-fluid rounded-3 border shadow-sm" style="max-height: 200px;">
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="guide-section">
+                        <h5><i class="fas fa-info-circle"></i> Disease Overview</h5>
+                        <p>{{ selected.description }}</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="guide-section h-100">
+                                <h5><i class="fas fa-notes-medical"></i> Common Symptoms</h5>
+                                <ul>
+                                    {% for s in selected.symptoms %}
+                                    <li>{{ s }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="guide-section h-100">
+                                <h5><i class="fas fa-vial"></i> Potential Causes</h5>
+                                <p>{{ selected.causes[0] }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guide-section">
+                        <h5><i class="fas fa-shield-virus"></i> Precautions & Prevention</h5>
+                        <ul>
+                            {% for p in selected.precautions %}
+                            <li>{{ p }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="guide-section">
+                        <h5><i class="fas fa-hand-holding-medical"></i> Recommended Treatment</h5>
+                        <ul>
+                            {% for t in selected.treatment %}
+                            <li>{{ t }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="guide-section h-100">
+                                <h5><i class="fas fa-check-circle"></i> Do's</h5>
+                                <ul>
+                                    {% for d in selected.dos %}
+                                    <li>{{ d }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="guide-section h-100">
+                                <h5><i class="fas fa-times-circle"></i> Don'ts</h5>
+                                <ul>
+                                    {% for dn in selected.donts %}
+                                    <li>{{ dn }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guide-section medical-disclaimer">
+                        <h5 class="text-danger"><i class="fas fa-exclamation-triangle"></i> Medical Disclaimer</h5>
+                        <p class="small italic text-muted">{{ selected.disclaimer }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="disease-card text-center py-5 reveal" style="animation-delay: 0.4s;">
+                    <img src="{{ url_for('static', filename='Images/pngimg.com - virus_PNG20.png') }}" alt=""
+                        class="mb-4 opacity-25" style="width: 100px;">
+                    <h3 class="fw-bold">Select a Condition</h3>
+                    <p class="text-muted">Please select a disease from the list on the left to view detailed
+                        information, symptoms, and care guidance.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <h3 class="fw-bold">DermaAI</h3>
+            <p class="text-muted mb-4 px-lg-5">Your smart assistant for early skin disease detection and professional
+                medical guidance. Always consult with a doctor for serious skin concerns.</p>
+            <div class="credit">
+                &copy; 2026 DermaAI | Developed for Advanced Medical Assistance
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+
+</html>

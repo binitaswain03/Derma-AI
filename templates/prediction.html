@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check My Skin | DermaAI</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="fixed-top py-3">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="{{ url_for('home') }}" class="logo">
+                DermaAI
+                <span><img src="{{ url_for('static', filename='Images/pngimg.com - virus_PNG20.png') }}" alt=""
+                        style="width: 35px; height: auto;"></span>
+            </a>
+
+            <div id="menu-bar" class="fas fa-bars d-md-none"></div>
+
+            <nav class="nav">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('disease') }}">Disease Guide</a>
+                <a href="{{ url_for('prediction') }}" class="active">Check My Skin</a>
+                <a href="#" class="report-btn disabled-link" id="nav-download-report">Download Report</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Check Skin Section -->
+    <section class="check-skin-container" style="padding-top: 150px; min-height: 90vh;">
+        <div class="container">
+            <div class="text-center mb-5 reveal">
+                <h1 class="display-5 fw-bold">Check Your <span class="text-primary">Skin Health</span></h1>
+                <p class="text-muted">Upload a clear photo of the affected area for an intelligent analysis.</p>
+            </div>
+
+            <div class="check-form-card reveal" style="animation-delay: 0.2s;">
+                <div class="mb-4">
+                    <div class="bg-primary bg-opacity-10 p-4 rounded-circle d-inline-block mb-3">
+                        <i class="fas fa-camera-retro text-primary fs-2"></i>
+                    </div>
+                    <h4>Upload or Capture Image</h4>
+                    <p class="small text-muted">Supported formats: JPG, PNG. Max size: 5MB.</p>
+                </div>
+
+                <form action="/predict" method="POST" enctype="multipart/form-data">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <input type="text" name="patient_name" class="form-control rounded-3"
+                                placeholder="Patient Name" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" name="patient_age" class="form-control rounded-3" placeholder="Age"
+                                required>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="patient_gender" class="form-select rounded-3" required>
+                                <option value="" disabled selected>Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <input type="file" name="image" id="real-file" style="display: none;" required />
+
+                    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                        <button type="button" class="custom-button"
+                            onclick="document.getElementById('real-file').click()">
+                            <i class="fas fa-file-upload me-2"></i>Choose File
+                        </button>
+
+                        <button class="custom-button" type="button" data-bs-toggle="modal" data-bs-target="#cameraModal"
+                            onclick="startCamera()">
+                            <i class="fas fa-video me-2"></i>Open Camera
+                        </button>
+                    </div>
+
+                    <div id="file-name" class="mb-4 fw-medium text-primary"></div>
+
+                    <button type="submit" id="submit-button" class="reveal" style="animation-delay: 0.4s;">
+                        <i class="fas fa-search me-2"></i>Analyze Skin
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Camera Modal -->
+        <div class="modal fade" id="cameraModal" tabindex="-1" aria-labelledby="cameraModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold" id="cameraModalLabel">Live Analysis Camera</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            onclick="stopCamera()"></button>
+                    </div>
+                    <div class="modal-body text-center p-4">
+                        <div class="video-wrapper rounded-3 overflow-hidden border mb-3 shadow-inner">
+                            <video id="video" width="100%" height="auto" autoplay playsinline></video>
+                        </div>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <p class="small text-muted">Position your skin lesion in the center of the frame.</p>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 justify-content-center pb-4">
+                        <button class="btn btn-primary px-4 py-2 rounded-pill fw-bold" type="button"
+                            onclick="captureAndAssign()">
+                            <i class="fas fa-circle-dot me-2"></i>Capture Photo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <h3 class="fw-bold">DermaAI</h3>
+            <p class="text-muted mb-4 px-lg-5">DermaAI is an AI-powered tool for early skin detection. While our AI is
+                highly accurate, it is not a replacement for professional medical advice.</p>
+            <div class="credit">
+                &copy; 2026 DermaAI | Professional Healthcare Solutions
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Custom File Input Logic
+        const realFileBtn = document.getElementById("real-file");
+        const fileNameSpan = document.getElementById("file-name");
+
+        realFileBtn.addEventListener("change", function () {
+            if (realFileBtn.files.length > 0) {
+                fileNameSpan.innerHTML = `<i class="fas fa-check-circle me-1"></i> ${realFileBtn.files[0].name}`;
+            } else {
+                fileNameSpan.textContent = "";
+            }
+        });
+
+        // Camera Logic
+        let stream;
+
+        function startCamera() {
+            const video = document.getElementById('video');
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(s => {
+                    stream = s;
+                    video.srcObject = stream;
+                })
+                .catch(err => {
+                    console.error("Error accessing camera: ", err);
+                    alert("Unable to access camera. Please check permissions.");
+                });
+        }
+
+        function stopCamera() {
+            const video = document.getElementById('video');
+            if (stream) {
+                const tracks = stream.getTracks();
+                tracks.forEach(track => track.stop());
+                video.srcObject = null;
+            }
+        }
+
+        async function captureAndAssign() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob(function (blob) {
+                const file = new File([blob], "captured_skin.png", { type: "image/png" });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+
+                const input = document.getElementById('real-file');
+                input.files = dataTransfer.files;
+
+                document.getElementById('file-name').innerHTML = `<i class="fas fa-check-circle me-1"></i> ${file.name}`;
+
+                // Close modal
+                const modalElement = document.getElementById('cameraModal');
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                modal.hide();
+
+                stopCamera();
+            }, 'image/png');
+        }
+    </script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+
+</html>
